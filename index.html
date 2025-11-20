@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fizika tanulókártyák – Mozgás</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #74ebd5 0%, #acb6e5 40%, #4b6cb7 100%);
+      color: #0f172a;
+    }
+
+    .app {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 24px;
+      padding: 24px 28px 28px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35);
+      max-width: 900px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, #1d4ed8, #22c55e);
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.35);
+      filter: brightness(1.05);
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+
+    #counter {
+      font-weight: 600;
+      color: #0f172a;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      font-size: 0.85rem;
+    }
+
+    .card-scene {
+      perspective: 1200px;
+      display: flex;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .card {
+      width: min(420px, 100%);
+      height: 270px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+      cursor: pointer;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 22px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    }
+
+    .card-front {
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      border: 2px solid rgba(59, 130, 246, 0.5);
+    }
+
+    .card-back {
+      background: linear-gradient(135deg, #fef9c3, #bbf7d0);
+      border: 2px solid rgba(22, 163, 74, 0.6);
+      transform: rotateY(180deg);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .card-type {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.12);
+      color: #1d4ed8;
+    }
+
+    .card-type.calc {
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803d;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .card-body {
+      font-size: 0.95rem;
+      line-height: 1.4;
+      color: #0f172a;
+      margin-top: 6px;
+      flex: 1;
+    }
+
+    .card-body p + p {
+      margin-top: 4px;
+    }
+
+    .card-body ul {
+      margin-left: 16px;
+      margin-top: 4px;
+    }
+
+    .card-body li {
+      margin-bottom: 3px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #475569;
+      text-align: right;
+      margin-top: 8px;
+    }
+
+    .hint span {
+      opacity: 0.9;
+    }
+
+    .equation {
+      font-family: "Consolas", "Fira Code", monospace;
+      background: rgba(15, 23, 42, 0.05);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    table.units {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.85rem;
+    }
+
+    table.units th,
+    table.units td {
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.7);
+      padding: 4px 6px;
+      text-align: left;
+    }
+
+    table.units th {
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        margin: 12px;
+        padding: 18px 16px 22px;
+      }
+
+      .card {
+        height: 260px;
+      }
+
+      h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Fizika tanulókártyák – Mozgás</h1>
+    <p class="subtitle">Kattints a kártyára a megfordításhoz. A gombokkal lépkedhetsz a kártyák között.</p>
+
+    <div class="controls">
+      <button id="prevBtn">◀ Előző</button>
+      <span id="counter">1 / 1</span>
+      <button id="nextBtn">Következő ▶</button>
+      <button id="randomBtn">🎲 Véletlen kártya</button>
+    </div>
+
+    <div class="card-scene">
+      <div class="card" id="card">
+        <!-- Előlap -->
+        <div class="card-face card-front">
+          <div>
+            <div class="card-header">
+              <div class="card-type" id="frontType">Fogalom</div>
+              <div class="card-title" id="frontTitle">Cím</div>
+            </div>
+            <div class="card-body" id="frontBody">
+              Tartalom
+            </div>
+          </div>
+          <div class="hint"><span>💡 Kattints a kártyára a válaszhoz!</span></div>
+        </div>
+
+        <!-- Hátlap -->
+        <div class="card-face card-back">
+          <div>
+            <div class="card-header">
+              <div class="card-type calc" id="backType">Válasz</div>
+              <div class="card-title" id="backTitle">Cím</div>
+            </div>
+            <div class="card-body" id="backBody">
+              Tartalom
+            </div>
+          </div>
+          <div class="hint"><span>🔁 Kattints újra, hogy visszafordítsd!</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Adatok: tanulókártyák
+    const cards = [
+      {
+        type: "fogalom",
+        frontTitle: "Fogalom – pálya",
+        frontBody: `
+          <p>Fogalmazd meg: Mit jelent a <strong>„pálya”</strong> a fizikában?</p>
+          <ul>
+            <li>Gondolj egy autó útjára, vagy egy labda röppályájára!</li>
+          </ul>
+        `,
+        backTitle: "Fogalom – pálya (válasz)",
+        backBody: `
+          <p><strong>Definíció:</strong> A <strong>pálya</strong> az a képzeletbeli görbe vagy egyenes vonal,
+          amely mentén a test mozog.</p>
+          <p><strong>Jel:</strong> nincs általánosan használt jel<br>
+             <strong>Mértékegység:</strong> nincs</p>
+        `,
+      },
+      {
+        type: "fogalom",
+        frontTitle: "Fogalom – út (s)",
+        frontBody: `
+          <p>Mit nevezünk <strong>útnak</strong> a fizikában?</p>
+          <ul>
+            <li>Próbáld megfogalmazni saját szavaiddal!</li>
+            <li>Írd le a jelét és SI-mértékegységét is!</li>
+          </ul>
+        `,
+        backTitle: "Fogalom – út (s) (válasz)",
+        backBody: `
+          <p><strong>Definíció:</strong> Az <strong>út</strong> a test által megtett pálya <strong>hossza</strong>.</p>
+          <p><strong>Jel:</strong> <strong>s</strong><br>
+             <strong>Alap mértékegység:</strong> m (méter)<br>
+             <strong>Gyakori:</strong> km (kilométer)</p>
+        `,
+      },
+      {
+        type: "fogalom",
+        frontTitle: "Fogalom – elmozdulás",
+        frontBody: `
+          <p>Mit jelent az <strong>elmozdulás</strong>?</p>
+          <ul>
+            <li>Miben különbözik az úttól?</li>
+          </ul>
+        `,
+        backTitle: "Fogalom – elmozdulás (válasz)",
+        backBody: `
+          <p><strong>Definíció:</strong> Az <strong>elmozdulás</strong> a test
+          <strong>kiindulási</strong> és <strong>végpontja</strong> közötti legrövidebb távolság, iránnyal együtt.</p>
+          <p><strong>Jel:</strong> Δs vagy <strong><em>s</em></strong> (vektor)<br>
+             <strong>Alap mértékegység:</strong> m (méter)</p>
+        `,
+      },
+      {
+        type: "fogalom",
+        frontTitle: "Fogalom – sebesség (v)",
+        frontBody: `
+          <p>Mit fejez ki egy test <strong>sebessége</strong>?</p>
+          <ul>
+            <li>Hogyan kapcsolódik az úthoz és az időhöz?</li>
+            <li>Mi a jele és SI-mértékegysége?</li>
+          </ul>
+        `,
+        backTitle: "Fogalom – sebesség (v) (válasz)",
+        backBody: `
+          <p><strong>Definíció:</strong> A <strong>sebesség</strong> megmutatja,
+          hogy a test <strong>egy időegység alatt mekkora utat</strong> tesz meg.</p>
+          <p class="equation">v = s / t</p>
+          <p><strong>Jel:</strong> v<br>
+             <strong>Alap mértékegység:</strong> m/s (méter per szekundum)<br>
+             <strong>Gyakori:</strong> km/h (kilométer per óra)</p>
+        `,
+      },
+      {
+        type: "fogalom",
+        frontTitle: "Fogalom – pillanatnyi sebesség",
+        frontBody: `
+          <p>Mit jelent a <strong>pillanatnyi sebesség</strong>?</p>
+          <ul>
+            <li>Milyen eszköz mutatja egy autóban?</li>
+          </ul>
+        `,
+        backTitle: "Fogalom – pillanatnyi sebesség (válasz)",
+        backBody: `
+          <p><strong>Definíció:</strong> A <strong>pillanatnyi sebesség</strong> a test
+          sebessége egy <strong>adott pillanatban</strong>.</p>
+          <p>Például az autó sebességmérője (kilométeróra) a pillanatnyi sebességet mutatja.</p>
+          <p><strong>Jel:</strong> v (mint a sebességnél)<br>
+             <strong>Mértékegység:</strong> m/s vagy km/h</p>
+        `,
+      },
+      {
+        type: "fogalom",
+        frontTitle: "Fogalom – átlagsebesség",
+        frontBody: `
+          <p>Mit nevezünk <strong>átlagsebességnek</strong>?</p>
+          <ul>
+            <li>Írd le a definícióját!</li>
+            <li>Fogalmazd meg a kiszámítás képletét is!</li>
+          </ul>
+        `,
+        backTitle: "Fogalom – átlagsebesség (válasz)",
+        backBody: `
+          <p><strong>Definíció:</strong> Az <strong>átlagsebesség</strong> az
+          összes <strong>megtett út</strong> és az összes <strong>eltelt idő</strong> hányadosa.</p>
+          <p class="equation">v<sub>átl</sub> = s<sub>össz</sub> / t<sub>össz</sub></p>
+          <p><strong>Jel:</strong> v<sub>átl</sub><br>
+             <strong>Mértékegység:</strong> m/s vagy km/h</p>
+        `,
+      },
+      {
+        type: "osszefoglalo",
+        frontTitle: "Összefoglaló – jelek és mértékegységek",
+        frontBody: `
+          <p>Próbáld felsorolni az alábbi mennyiségek <strong>jelét</strong> és
+          <strong>SI-mértékegységét</strong>:</p>
+          <ul>
+            <li>Út</li>
+            <li>Idő</li>
+            <li>Sebesség</li>
+            <li>Átlagsebesség</li>
+          </ul>
+        `,
+        backTitle: "Összefoglaló – jelek és mértékegységek (válasz)",
+        backBody: `
+          <table class="units">
+            <thead>
+              <tr>
+                <th>Mennyiség</th>
+                <th>Jel</th>
+                <th>Alap mértékegység (SI)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Út</td>
+                <td>s</td>
+                <td>m (méter)</td>
+              </tr>
+              <tr>
+                <td>Idő</td>
+                <td>t</td>
+                <td>s (szekundum)</td>
+              </tr>
+              <tr>
+                <td>Sebesség</td>
+                <td>v</td>
+                <td>m/s (méter per szekundum)</td>
+              </tr>
+              <tr>
+                <td>Átlagsebesség</td>
+                <td>v<sub>átl</sub></td>
+                <td>m/s (vagy km/h)</td>
+              </tr>
+            </tbody>
+          </table>
+        `,
+      },
+      {
+        type: "számítás",
+        frontTitle: "Sebesség számítása",
+        frontBody: `
+          <p>Számítsd ki a test <strong>sebességét</strong>!</p>
+          <p>Egy futó 30 s alatt 150 m-t tesz meg egyenletesen.</p>
+          <ul>
+            <li>Adatok: s = 150 m, t = 30 s</li>
+            <li>Keresett: v = ?</li>
+          </ul>
+          <p>Használd a <strong>v = s / t</strong> összefüggést!</p>
+        `,
+        backTitle: "Sebesség számítása (megoldás)",
+        backBody: `
+          <p class="equation">v = s / t = 150 m / 30 s = 5 m/s</p>
+          <p>Tehát a futó sebessége: <strong>v = 5 m/s</strong>.</p>
+          <p><strong>Jel:</strong> v<br>
+             <strong>Mértékegység:</strong> m/s (vagy km/h)</p>
+        `,
+      },
+      {
+        type: "számítás",
+        frontTitle: "Út számítása",
+        frontBody: `
+          <p>Számítsd ki a <strong>megtett utat</strong>!</p>
+          <p>Egy autó egyenletesen halad <strong>72 km/h</strong> sebességgel 1,5 órán át.</p>
+          <ul>
+            <li>Adatok: v = 72 km/h, t = 1,5 h</li>
+            <li>Keresett: s = ?</li>
+          </ul>
+          <p>Használd az <strong>s = v · t</strong> összefüggést!</p>
+        `,
+        backTitle: "Út számítása (megoldás)",
+        backBody: `
+          <p class="equation">s = v · t = 72 km/h · 1,5 h = 108 km</p>
+          <p>Tehát az autó <strong>108 km</strong>-t tesz meg.</p>
+          <p><strong>Jel:</strong> s<br>
+             <strong>Mértékegység:</strong> km (vagy m)</p>
+        `,
+      },
+      {
+        type: "számítás",
+        frontTitle: "Idő számítása",
+        frontBody: `
+          <p>Számítsd ki az <strong>időt</strong>!</p>
+          <p>Egy gyalogos 400 m-t tesz meg <strong>2 m/s</strong> sebességgel.</p>
+          <ul>
+            <li>Adatok: s = 400 m, v = 2 m/s</li>
+            <li>Keresett: t = ?</li>
+          </ul>
+          <p>Használd a <strong>t = s / v</strong> összefüggést!</p>
+        `,
+        backTitle: "Idő számítása (megoldás)",
+        backBody: `
+          <p class="equation">t = s / v = 400 m / (2 m/s) = 200 s</p>
+          <p>Tehát az út megtételéhez <strong>200 s</strong> (≈ 3 perc 20 s) szükséges.</p>
+          <p><strong>Jel:</strong> t<br>
+             <strong>Mértékegység:</strong> s (szekundum)</p>
+        `,
+      },
+      {
+        type: "számítás",
+        frontTitle: "Átlagsebesség számítása",
+        frontBody: `
+          <p>Számítsd ki az <strong>átlagsebességet</strong>!</p>
+          <p>Egy autó az első szakaszon 30 km-t, a második szakaszon 50 km-t tesz meg.</p>
+          <ul>
+            <li>Adatok: s₁ = 30 km, s₂ = 50 km → s<sub>össz</sub> = 80 km</li>
+            <li>t₁ = 0,5 h, t₂ = 1,5 h → t<sub>össz</sub> = 2 h</li>
+            <li>Keresett: v<sub>átl</sub> = ?</li>
+          </ul>
+          <p>Használd a <strong>v<sub>átl</sub> = s<sub>össz</sub> / t<sub>össz</sub></strong> képletet!</p>
+        `,
+        backTitle: "Átlagsebesség számítása (megoldás)",
+        backBody: `
+          <p class="equation">v<sub>átl</sub> = s<sub>össz</sub> / t<sub>össz</sub> = 80 km / 2 h = 40 km/h</p>
+          <p>Tehát az autó átlagsebessége: <strong>v<sub>átl</sub> = 40 km/h</strong>.</p>
+          <p><strong>Jel:</strong> v<sub>átl</sub><br>
+             <strong>Mértékegység:</strong> km/h (vagy m/s)</p>
+        `,
+      },
+    ];
+
+    // DOM elemek
+    const card = document.getElementById("card");
+    const frontType = document.getElementById("frontType");
+    const backType = document.getElementById("backType");
+    const frontTitle = document.getElementById("frontTitle");
+    const backTitle = document.getElementById("backTitle");
+    const frontBody = document.getElementById("frontBody");
+    const backBody = document.getElementById("backBody");
+    const counter = document.getElementById("counter");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const randomBtn = document.getElementById("randomBtn");
+
+    let currentIndex = 0;
+
+    function renderCard(index) {
+      const item = cards[index];
+
+      // Kártya típus felirat
+      if (item.type === "számítás") {
+        frontType.textContent = "Számítás";
+        frontType.classList.add("calc");
+      } else if (item.type === "osszefoglalo") {
+        frontType.textContent = "Összefoglaló";
+        frontType.classList.remove("calc");
+      } else {
+        frontType.textContent = "Fogalom";
+        frontType.classList.remove("calc");
+      }
+
+      backType.textContent = "Válasz";
+
+      // Címek és tartalom
+      frontTitle.innerHTML = item.frontTitle;
+      backTitle.innerHTML = item.backTitle;
+      frontBody.innerHTML = item.frontBody;
+      backBody.innerHTML = item.backBody;
+
+      // Számláló
+      counter.textContent = (index + 1) + " / " + cards.length;
+    }
+
+    function setIndex(newIndex) {
+      currentIndex = (newIndex + cards.length) % cards.length;
+      card.classList.remove("is-flipped");
+      renderCard(currentIndex);
+    }
+
+    // Eseménykezelők
+    card.addEventListener("click", () => {
+      card.classList.toggle("is-flipped");
+    });
+
+    prevBtn.addEventListener("click", () => {
+      setIndex(currentIndex - 1);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      setIndex(currentIndex + 1);
+    });
+
+    randomBtn.addEventListener("click", () => {
+      let randomIndex = Math.floor(Math.random() * cards.length);
+      if (randomIndex === currentIndex && cards.length > 1) {
+        randomIndex = (randomIndex + 1) % cards.length;
+      }
+      setIndex(randomIndex);
+    });
+
+    // Kezdő kártya
+    renderCard(currentIndex);
+  </script>
+</body>
+</html>
